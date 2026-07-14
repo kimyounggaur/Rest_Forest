@@ -1,4 +1,5 @@
 "use client";
+/* eslint-disable @next/next/no-img-element -- Supplied full-bleed game artwork stays as static public assets. */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
@@ -492,13 +493,18 @@ export default function Home() {
     setBestScores((scores) => ({ ...scores, [level.id]: Math.max(scores[level.id] ?? 0, nextFinalScore) }));
   }, [level.id, level.puzzle.answerUnits, runSummary]);
 
+  const motionReference = level.number <= 3
+    ? "/images/rest-forest/forest-motion-standard.png"
+    : "/images/rest-forest/forest-motion-reduced.png";
+  const motionLabel = level.number <= 3 ? "STANDARD MOTION · 1–3" : "REDUCED MOTION · 4–6";
+
   return (
-    <main className={settings.lowSensory ? "site-shell low-sensory" : "site-shell"}>
+    <main className={settings.lowSensory ? "site-shell low-sensory" : "site-shell"} data-mode={mode}>
       <div className="grain" aria-hidden="true" />
       <header className="topbar">
         <button className="brand-button" onClick={resetToHome} aria-label="쉼표 숲 홈으로">
           <AppMark />
-          <span><strong>쉼표 숲</strong><small>멜로디아 음악이론 어드벤처</small></span>
+          <span><strong>쉼표 숲</strong><small>RHYTHM FOREST · CHAPTER 03</small></span>
         </button>
         <div className="top-actions">
           <span className="clock-chip"><span className="live-dot" /> AUDIO CLOCK · {level.bpm} BPM</span>
@@ -507,61 +513,83 @@ export default function Home() {
       </header>
 
       {mode === "home" && (
-        <section className="home-layout">
-          <div className="home-copy">
-            <div className="eyebrow"><Icon name="spark" /> CHAPTER 03 · 침묵의 길이</div>
-            <h1>멈추는 순간에도<br /><em>음악은 계속돼요.</em></h1>
-            <p className="hero-copy">박자 숲의 수호자가 되어, 소리와 고요 사이의 길을 건너세요. 쉼표에서는 손을 놓아야 숲의 장치가 안전하게 유지됩니다.</p>
-            <div className="feature-row">
-              <span><b>4분쉼표</b> 1박</span><span><b>2분쉼표</b> 2박</span><span><b>온쉼표</b> 1마디</span>
+        <section className="home-layout remaster-home">
+          <div className="map-command-bar">
+            <div className="map-command-copy">
+              <span className="section-kicker">TAP INSIDE A REST · CHAPTER 03</span>
+              <h1>멈추는 순간에도 <em>음악은 계속돼요.</em></h1>
+              <p>박자 숲의 수호자가 되어 소리와 고요 사이의 길을 건너세요. <b>4분쉼표</b>는 한 박, 2분쉼표는 두 박, 온쉼표는 한 마디를 쉬게 해요.</p>
             </div>
-            <div className="home-actions">
-              <button className="primary-button" onClick={startDemo}><span>숲으로 들어가기</span><span className="button-arrow">↗</span></button>
+            <div className="map-command-actions">
+              <button className="primary-button" onClick={startDemo}><span>숲으로 들어가기</span><span className="button-arrow">♪</span></button>
               <button className="secondary-button" onClick={() => setShowHelp((value) => !value)}>게임 방법 <span>?</span></button>
             </div>
-            {showHelp && <div className="help-card"><strong>한 손으로 플레이</strong><span>음표 박에는 <b>톡!</b> 버튼 또는 Space를 누르고, 쉼표 박에는 손을 가만히 두세요.</span></div>}
           </div>
 
-          <div className="forest-home-card">
-            <div className="forest-card-top"><span>다음 탐험</span><span className="chapter-pill">{level.number} / 7</span></div>
-            <div className="forest-art" aria-hidden="true">
-              <div className="moon-orb" />
-              <div className="hill hill-back" /><div className="hill hill-front" />
-              <div className="tree tree-one" /><div className="tree tree-two" /><div className="tree tree-three" />
-              <div className="art-path" /><div className="art-character"><span className="character-head" /><span className="character-cloak" /><span className="character-spark">✦</span></div>
-              <div className="art-device"><span /> <b>{level.device}</b></div>
-            </div>
-            <div className="forest-card-footer"><div><span className="card-kicker">LEVEL {String(level.number).padStart(2, "0")}</span><h2>{level.title}</h2><p>{level.subtitle} · {level.bpm} BPM</p></div><span className="best-score">{bestScores[level.id] ? `${bestScores[level.id]}점` : "NEW"}</span></div>
+          {showHelp && <div className="help-card"><strong>한 손으로 플레이</strong><span>음표 박에는 <b>톡!</b> 또는 Space를 누르고, 쉼표 박에는 손을 가만히 두세요.</span></div>}
+
+          <div className="map-guides" aria-label="레벨 가이드">
+            <div className="notation-chip"><span className="mini-medallion">★</span><span className="notation-note">♪</span><span className="notation-bars">♪ · 𝄽 · ♪ · 𝄼 · ♪</span></div>
+            <span className="guide-pill standard">★ STANDARD MOTION (1–3)</span>
+            <span className="guide-pill reduced">★ REDUCED MOTION (4–6)</span>
+            <span className="guide-count">{Object.keys(bestScores).length}개 기록</span>
           </div>
 
           <div className="level-section">
-            <div className="section-heading"><div><span className="section-kicker">FOREST MAP</span><h2>쉼표 숲 지도</h2></div><span>{Object.keys(bestScores).length}개 기록 저장됨</span></div>
-            <div className="level-grid">
-              {LEVELS.map((item, index) => (
-                <button key={item.id} className={`level-card ${index === levelIndex ? "selected" : ""}`} onClick={() => chooseLevel(index)}>
-                  <span className="level-number">{String(item.number).padStart(2, "0")}</span><span className="level-card-text"><strong>{item.title}</strong><small>{item.subtitle}</small></span><span className="level-status">{bestScores[item.id] ? `${bestScores[item.id]}` : index <= 1 ? "OPEN" : "○"}</span>
-                </button>
-              ))}
+            <div className="section-heading"><div><span className="section-kicker">FOREST MAP</span><h2>쉼표 숲 지도</h2></div><span>별 메달을 눌러 다음 길을 선택하세요</span></div>
+            <div className="level-grid remaster-level-grid">
+              {LEVELS.map((item, index) => {
+                const isBonus = index === LEVELS.length - 1;
+                const previewStyle = !isBonus ? { "--stage-position": `${index * 20}%` } as React.CSSProperties : undefined;
+                return (
+                  <button key={item.id} className={`level-card remaster-level-card ${index === levelIndex ? "selected" : ""} ${isBonus ? "bonus" : ""}`} onClick={() => chooseLevel(index)} aria-pressed={index === levelIndex}>
+                    <span className={`level-number ${item.number <= 3 ? "standard" : "reduced"}`}>{item.number}</span>
+                    <span className="level-art" style={previewStyle} aria-hidden="true"><span className="level-art-shade" /></span>
+                    <span className="level-card-text"><strong>{item.title}</strong><small>{item.subtitle}</small></span>
+                    <span className="level-status">{bestScores[item.id] ? `${bestScores[item.id]}점` : isBonus ? "BONUS" : index <= 1 ? "OPEN" : "READY"}</span>
+                  </button>
+                );
+              })}
             </div>
+          </div>
+
+          <div className="home-bottom-row">
+            <div className="forest-route" aria-hidden="true"><span>🍃</span><i>············→</i><span className="route-rest">𝄽</span><i>············→</i><span>🍃</span><b>♪</b><span>🍃</span><i>············→</i><span className="route-alert">!</span><i>············→</i><span>🍃</span></div>
+            <aside className="motion-reference-card">
+              <div><span className="section-kicker">MOTION REFERENCE</span><strong>{motionLabel}</strong></div>
+              <img src={motionReference} alt={`${level.title}의 움직임 예시`} loading="lazy" />
+            </aside>
           </div>
         </section>
       )}
 
       {(mode === "demo" || mode === "play") && (
-        <section className="game-layout">
-          <div className="game-column">
-            <div className="game-heading"><button className="back-button" onClick={resetToHome} aria-label="지도으로 돌아가기"><Icon name="back" /></button><div><span className="section-kicker">LEVEL {String(level.number).padStart(2, "0")} · {mode === "demo" ? "TUTORIAL" : "YOUR TURN"}</span><h1>{mode === "demo" ? "튜터의 발걸음을 들어봐요" : "고요한 박을 지켜요"}</h1></div><span className={`mode-pill ${mode}`}>{mode === "demo" ? "시범" : "따라 하기"}</span></div>
-            <div className="canvas-frame">
-              <ForestCanvas level={level} mode={mode} elapsedMs={elapsedMs} feedback={feedback} activeEvent={activeEvent} lowSensory={settings.lowSensory} onTap={handleTap} />
-            </div>
-            <div className="game-control-bar"><div className="instruction"><span className="instruction-icon">{mode === "demo" ? "◌" : "✣"}</span><span>{mode === "demo" ? "시범이 끝나면 바로 당신 차례가 시작돼요" : activeEvent?.kind === "rest" ? "쉼표예요 · 한 박 동안 손을 놓아요" : "음표 박이에요 · 박에 맞춰 톡!"}</span></div>{mode === "play" && <button className="tap-button" onPointerDown={(event) => { event.preventDefault(); handleTap(); }} aria-label="음표 박에 맞춰 누르기"><span>톡!</span><small>SPACE</small></button>}</div>
+        <section className="game-layout remaster-game">
+          <div className="game-command-bar">
+            <button className="back-button" onClick={resetToHome} aria-label="지도으로 돌아가기"><Icon name="back" /></button>
+            <div className="game-progress-pill"><span className="mini-medallion">★</span><span>LEVEL {String(level.number).padStart(2, "0")}</span><b>{mode === "demo" ? "TUTORIAL" : "YOUR TURN"}</b></div>
+            <div className="game-notation" aria-label="현재 리듬"><span>♪</span><i>·</i><span>𝄽</span><i>·</i><span>♪</span><i>·</i><span>♪</span></div>
+            <span className="decorative-pause" aria-hidden="true">Ⅱ</span>
           </div>
+
+          <div className="game-play-surface">
+            <div className="game-column">
+              <div className="game-heading"><div><span className="section-kicker">{mode === "demo" ? "튜터의 시범" : "리듬을 따라가기"}</span><h1>{mode === "demo" ? "튜터의 발걸음을 들어봐요" : activeEvent?.kind === "rest" ? "고요한 박을 지켜요" : "음표 박에 맞춰 톡!"}</h1></div><span className={`mode-pill ${mode}`}>{mode === "demo" ? "시범" : "PLAY"}</span></div>
+              <div className="canvas-frame">
+                <ForestCanvas level={level} mode={mode} elapsedMs={elapsedMs} feedback={feedback} activeEvent={activeEvent} lowSensory={settings.lowSensory} onTap={handleTap} />
+                <div className={`stage-status ${activeEvent?.kind === "rest" ? "rest" : "note"}`} aria-live="polite"><span>{activeEvent?.kind === "rest" ? "𝄽" : "♪"}</span><b>{mode === "demo" ? "튜터를 관찰하세요" : activeEvent?.kind === "rest" ? "쉼표 · 손을 놓아요" : "음표 · 지금 탭!"}</b></div>
+                {mode === "play" && <button className="tap-button" onPointerDown={(event) => { event.preventDefault(); handleTap(); }} aria-label="음표 박에 맞춰 누르기"><span>톡!</span><small>SPACE</small></button>}
+              </div>
+              <div className="game-control-bar"><div className="instruction"><span className="instruction-icon">{mode === "demo" ? "◌" : "✣"}</span><span>{mode === "demo" ? "시범이 끝나면 바로 당신 차례가 시작돼요" : "화면 안을 탭하거나 SPACE로 리듬을 맞춰요"}</span></div></div>
+            </div>
           <aside className="game-side-panel">
             <div className="side-card rhythm-card"><div className="card-header"><div><span className="section-kicker">RHYTHM MAP</span><h2>한 마디 타임라인</h2></div><span className="meter-badge">4/4</span></div><RhythmStrip level={level} elapsedMs={elapsedMs} beatMs={beatMs} mode={mode} /></div>
             <div className="side-card lesson-card"><span className="section-kicker">TODAY&apos;S CLUE</span><div className="clue-symbol">{activeEvent?.kind === "rest" ? "𝄽" : "♪"}</div><p>{activeEvent?.kind === "rest" ? `${unitsToBeats(activeEvent.units)}박 동안 고요한 안개가 흐릅니다.` : "발걸음 소리가 들리는 박에만 잎사귀 마법을 써요."}</p></div>
             <div className="side-card score-card"><div className="card-header"><div><span className="section-kicker">LIVE RECORD</span><h2>이번 마디 기록</h2></div><span className="record-dot">REC</span></div><div className="live-metrics"><span><b>{runStats ? Object.values(runStats.noteResults).filter((v) => v === "perfect" || v === "good").length : 0}</b><small>발걸음</small></span><span><b>{runStats ? Object.values(runStats.restResults).filter((v) => v === "safe").length : 0}</b><small>쉼표 지킴</small></span></div><div className="offset-note">오디오 보정 {formatOffset(settings.audioOffset)} ms</div></div>
             <button className="quiet-settings" onClick={() => setSettingsOpen(true)}><Icon name={settings.soundOn ? "sound" : "moon"} /><span>소리·진동·감각 설정</span><span>→</span></button>
           </aside>
+          </div>
+          <div className="motion-ribbon"><div><span className="section-kicker">PLAY MOTION</span><strong>{motionLabel}</strong></div><img src={motionReference} alt="박자에 따른 숲의 움직임 미리보기" /></div>
         </section>
       )}
 
@@ -619,6 +647,10 @@ function ForestCanvas({ level, mode, elapsedMs, feedback, activeEvent, lowSensor
     background.addColorStop(1, "#09191b");
     ctx.fillStyle = background;
     ctx.fillRect(0, 0, width, height);
+    // The supplied portrait scene is the visual base. Keep this canvas transparent
+    // and use it only for live rhythm/feedback effects so the original artwork stays visible.
+    ctx.clearRect(0, 0, width, height);
+    ctx.globalAlpha = 0;
     ctx.fillStyle = "rgba(252, 239, 193, 0.9)";
     ctx.beginPath(); ctx.arc(286, 78, 27, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = "#1b4a43";
@@ -667,10 +699,30 @@ function ForestCanvas({ level, mode, elapsedMs, feedback, activeEvent, lowSensor
       ctx.fillStyle = "rgba(7, 23, 24, 0.56)"; roundRect(ctx, 18, 76, 205, 48, 16); ctx.fill(); ctx.fillStyle = "#c5dfc7"; ctx.font = "600 11px Pretendard, sans-serif"; ctx.fillText("소리를 따라 고요를 느껴보세요", 34, 105);
     }
 
+    const activeRest = activeEvent?.kind === "rest";
+    const pulse = .5 + Math.sin((elapsedMs / beatMs) * Math.PI * 2) * .5;
+    const accent = feedback?.tone === "warn" ? "#ed8d75" : activeRest ? "#73b9b2" : "#f1c66f";
+    ctx.globalAlpha = lowSensory ? .4 : .76;
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = activeRest ? 4 : 2;
+    ctx.shadowColor = accent;
+    ctx.shadowBlur = lowSensory ? 0 : 14 + pulse * 12;
+    ctx.beginPath(); ctx.arc(180, 258, 46 + (lowSensory ? 0 : pulse * 5), 0, Math.PI * 2); ctx.stroke();
+    if (activeRest) { ctx.globalAlpha = lowSensory ? .1 : .18; ctx.fillStyle = accent; ctx.beginPath(); ctx.arc(180, 258, 56 + pulse * 6, 0, Math.PI * 2); ctx.fill(); }
+    if (!lowSensory) { for (let i = 0; i < 8; i += 1) { const x = 35 + ((i * 61 + elapsedMs / (24 + i * 3)) % 286); const y = 155 + (i * 47) % 260; ctx.fillStyle = `rgba(239, 225, 159, ${.16 + Math.abs(Math.sin(elapsedMs / 430 + i)) * .28})`; ctx.beginPath(); ctx.ellipse(x, y, 2.5, 4.5, i, 0, Math.PI * 2); ctx.fill(); } }
+    ctx.globalAlpha = .82;
+    const progress = Math.min(1, Math.max(0, currentBeat / totalBeats(level)));
+    ctx.shadowBlur = 0; ctx.fillStyle = "rgba(20, 31, 31, .35)"; roundRect(ctx, 112, 568, 136, 6, 3); ctx.fill();
+    ctx.fillStyle = accent; roundRect(ctx, 112, 568, Math.max(6, 136 * progress), 6, 3); ctx.fill();
+    ctx.globalAlpha = 1;
+
     if (feedback) { const widthByTone = feedback.label.length > 8 ? 196 : 144; ctx.fillStyle = feedback.tone === "warn" ? "#ea9a6c" : feedback.tone === "rest" ? "#b8ddbf" : feedback.tone === "miss" ? "#de6f69" : "#f6c477"; roundRect(ctx, 180 - widthByTone / 2, 174, widthByTone, 42, 21); ctx.fill(); ctx.fillStyle = "#122421"; ctx.font = "800 13px Pretendard, sans-serif"; ctx.textAlign = "center"; ctx.fillText(feedback.label, 180, 200); ctx.textAlign = "left"; }
     ctx.fillStyle = "rgba(246, 231, 190, 0.66)"; ctx.font = "500 11px Pretendard, sans-serif"; ctx.fillText(activeEvent?.kind === "rest" ? "고요한 안개 · 손을 놓아요" : mode === "demo" ? "눈과 귀로 박을 따라가요" : "음표 박에 맞춰 톡!", 24, 608);
   }, [activeEvent, beatMs, elapsedMs, feedback, level, lowSensory, mode]);
-  return <canvas ref={canvasRef} className="game-canvas" onPointerDown={(event) => { event.preventDefault(); onTap(); }} aria-label="쉼표 숲 게임 장면" role="img" />;
+  return <div className={`forest-stage-art ${activeEvent?.kind === "rest" ? "is-rest" : "is-note"} ${lowSensory ? "low-sensory" : ""}`}>
+    <img src="/images/rest-forest/forest-stage-portrait.png" alt="숲길의 쉼표 문과 리듬 수호자" draggable="false" />
+    <canvas ref={canvasRef} className="game-canvas" onPointerDown={(event) => { event.preventDefault(); onTap(); }} aria-label="쉼표 숲 게임 장면. 음표 박에는 탭하고 쉼표 박에는 기다리세요." role="img" />
+  </div>;
 }
 
 function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, width: number, height: number, radius: number) { ctx.beginPath(); ctx.moveTo(x + radius, y); ctx.arcTo(x + width, y, x + width, y + height, radius); ctx.arcTo(x + width, y + height, x, y + height, radius); ctx.arcTo(x, y + height, x, y, radius); ctx.arcTo(x, y, x + width, y, radius); ctx.closePath(); }

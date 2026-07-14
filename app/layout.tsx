@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { headers } from "next/headers";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -12,14 +13,36 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-export const metadata: Metadata = {
-  title: "쉼표 숲 · 멜로디아 음악이론 어드벤처",
-  description: "소리와 고요 사이의 길을 건너며 4분·2분·온쉼표를 배우는 리듬 학습 게임.",
-  icons: {
-    icon: "/favicon.svg",
-    shortcut: "/favicon.svg",
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const requestHeaders = await headers();
+  const host = requestHeaders.get("x-forwarded-host") ?? requestHeaders.get("host") ?? "localhost";
+  const protocol = requestHeaders.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
+  const title = "쉼표 숲 · 멜로디아 음악이론 어드벤처";
+  const description = "소리와 고요 사이의 길을 건너며 4분·2분·온쉼표를 배우는 리듬 학습 게임.";
+
+  return {
+    metadataBase: new URL(`${protocol}://${host}`),
+    title,
+    description,
+    icons: {
+      icon: "/favicon.svg",
+      shortcut: "/favicon.svg",
+    },
+    openGraph: {
+      type: "website",
+      locale: "ko_KR",
+      title,
+      description,
+      images: [{ url: "/og.png", width: 1772, height: 928, alt: "쉼표 숲 리듬 어드벤처" }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: ["/og.png"],
+    },
+  };
+}
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return <html lang="ko"><body className={`${geistSans.variable} ${geistMono.variable}`}>{children}</body></html>;
